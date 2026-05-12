@@ -1,0 +1,1 @@
+{"flutter":{"platforms":{"android":{"default":{"projectId":"vantix-fitness","appId":"1:742965122957:android:e937b54ed6a3235a52cfc4","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"vantix-fitness","configurations":{"android":"1:742965122957:android:e937b54ed6a3235a52cfc4","ios":"1:742965122957:ios:21b492295d6d8c9752cfc4"}}}}}}
