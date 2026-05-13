@@ -63,7 +63,7 @@ class GoalScreen extends StatelessWidget {
                                 height: 44,
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? AppColors.primary.withOpacity(0.15)
+                                      ? AppColors.primary.withValues(alpha: 0.15)
                                       : AppColors.surfaceLight,
                                   borderRadius: BorderRadius.circular(10),
                                 ),

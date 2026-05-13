@@ -11,242 +11,125 @@ class GenderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<OnboardingController>();
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
-              _buildTopBar(),
-              const SizedBox(height: 40),
-              _buildTitle(),
-              const SizedBox(height: 40),
-              _buildGenderCards(controller),
-              const Spacer(),
-              _buildNextButton(controller),
-              const SizedBox(height: 24),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTopBar() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        GestureDetector(
-          onTap: () => Get.back(),
-          child: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-        ),
-        Text(
-          'VANTIX FITNESS',
-          style: GoogleFonts.bebasNeue(
-            color: AppColors.primary,
-            fontSize: 20,
-            letterSpacing: 2,
-          ),
-        ),
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: const Icon(
-            Icons.question_mark,
-            color: AppColors.textPrimary,
-            size: 18,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTitle() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'CHOOSE YOUR',
-          style: GoogleFonts.bebasNeue(
-            color: AppColors.textPrimary,
-            fontSize: 38,
-            height: 1.1,
-          ),
-        ),
-        Text(
-          'GENDER',
-          style: GoogleFonts.bebasNeue(
-            color: AppColors.primary,
-            fontSize: 38,
-            height: 1.1,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'PERSONALIZE YOUR TRAINING PROTOCOLS',
-          style: GoogleFonts.inter(
-            color: AppColors.textSecondary,
-            fontSize: 11,
-            letterSpacing: 1.5,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildGenderCards(OnboardingController controller) {
-    return Obx(
-      () => Row(
-        children: [
-          Expanded(
-            child: _buildCard('Male', 'PROTOCOL ALPHA', Icons.person, controller),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: _buildCard('Female', 'PROTOCOL BETA', Icons.person_2, controller),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCard(String gender, String protocol, IconData icon, OnboardingController controller) {
-    final bool isSelected = controller.selectedGender.value == gender;
-    return GestureDetector(
-      onTap: () => controller.setGender(gender),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        height: 280,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : Colors.transparent,
-            width: 2,
-          ),
-        ),
-        child: Stack(
+        child: Column(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                width: double.infinity,
-                height: double.infinity,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF2A2A2A), Color(0xFF1A1A1A)],
-                  ),
-                ),
-                child: Center(
-                  child: Icon(icon, size: 100, color: Colors.white.withOpacity(0.08)),
-                ),
-              ),
-            ),
-            if (isSelected)
-              Positioned(
-                top: 12,
-                left: 12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    'SELECTED',
-                    style: GoogleFonts.inter(
-                      color: AppColors.textDark,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Colors.black.withOpacity(0.8)],
-                  ),
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(10),
-                    bottomRight: Radius.circular(10),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(height: 20),
+            _buildTopBar(),
+            const SizedBox(height: 40),
+            _buildTitle(),
+            const SizedBox(height: 48),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Row(
                   children: [
-                    Text(
-                      gender.toUpperCase(),
-                      style: GoogleFonts.bebasNeue(
-                        color: AppColors.textPrimary,
-                        fontSize: 22,
-                      ),
-                    ),
-                    Text(
-                      protocol,
-                      style: GoogleFonts.inter(
-                        color: AppColors.primary,
-                        fontSize: 10,
-                        letterSpacing: 1,
-                      ),
-                    ),
+                    Expanded(child: _buildGenderCard('male', 'MALE', 'https://images.unsplash.com/photo-1571731956672-f2b94d7dd0cb?q=80&w=800', controller)),
+                    const SizedBox(width: 16),
+                    Expanded(child: _buildGenderCard('female', 'FEMALE', 'https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=800', controller)),
                   ],
                 ),
               ),
             ),
+            _buildNextButton(controller),
+            const SizedBox(height: 24),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildNextButton(OnboardingController controller) {
+  Widget _buildTopBar() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Row(
+        children: [
+          GestureDetector(onTap: () => Get.back(), child: const Icon(Icons.arrow_back, color: AppColors.textPrimary)),
+          const SizedBox(width: 16),
+          Text('VANTIX FITNESS', style: GoogleFonts.bebasNeue(color: AppColors.primary, fontSize: 20, letterSpacing: 2)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTitle() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('SELECT YOUR', style: GoogleFonts.bebasNeue(color: AppColors.textPrimary, fontSize: 44, height: 1.1)),
+          Text('PROTOCOL ALPHA', style: GoogleFonts.bebasNeue(color: AppColors.primary, fontSize: 44, height: 1.1, fontStyle: FontStyle.italic)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGenderCard(String id, String label, String imageUrl, OnboardingController controller) {
     return Obx(() {
-      final bool isEnabled = controller.selectedGender.value.isNotEmpty;
+      final bool isSelected = controller.selectedGender.value == id;
       return GestureDetector(
-        onTap: isEnabled
-            ? () => Get.to(() => const GoalScreen(), transition: Transition.rightToLeft)
-            : null,
-        child: Container(
-          width: double.infinity,
-          height: 56,
+        onTap: () => controller.setGender(id),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
           decoration: BoxDecoration(
-            color: isEnabled ? AppColors.primary : AppColors.surface,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: isSelected ? AppColors.primary : AppColors.border, width: isSelected ? 3 : 1),
+            image: DecorationImage(
+              image: NetworkImage(imageUrl),
+              fit: BoxFit.cover,
+              colorFilter: ColorFilter.mode(
+                isSelected ? AppColors.primary.withValues(alpha: 0.3) : Colors.black.withValues(alpha: 0.5),
+                BlendMode.darken,
+              ),
+            ),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Stack(
             children: [
-              Text(
-                'NEXT',
-                style: GoogleFonts.bebasNeue(
-                  color: isEnabled ? AppColors.textDark : AppColors.textSecondary,
-                  fontSize: 20,
-                  letterSpacing: 2,
+              if (isSelected)
+                Positioned(
+                  top: 12, right: 12,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                    child: const Icon(Icons.check, color: AppColors.textDark, size: 16),
+                  ),
+                ),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  child: Text(label, style: GoogleFonts.bebasNeue(color: isSelected ? AppColors.primary : Colors.white, fontSize: 28, letterSpacing: 2)),
                 ),
               ),
-              Icon(
-                Icons.arrow_forward,
-                color: isEnabled ? AppColors.textDark : AppColors.textSecondary,
-              ),
             ],
+          ),
+        ),
+      );
+    });
+  }
+
+  Widget _buildNextButton(OnboardingController controller) {
+    return Obx(() {
+      final bool active = controller.selectedGender.value.isNotEmpty;
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: GestureDetector(
+          onTap: active ? () => Get.to(() => const GoalScreen()) : null,
+          child: Container(
+            width: double.infinity, height: 56,
+            decoration: BoxDecoration(color: active ? AppColors.primary : AppColors.surface, borderRadius: BorderRadius.circular(4)),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text('CONTINUE', style: GoogleFonts.bebasNeue(color: active ? AppColors.textDark : AppColors.textSecondary, fontSize: 20, letterSpacing: 2)),
+                const SizedBox(width: 8),
+                Icon(Icons.arrow_forward, color: active ? AppColors.textDark : AppColors.textSecondary),
+              ],
+            ),
           ),
         ),
       );

@@ -10,6 +10,7 @@ class AppColors {
   static const Color textDark = Color(0xFF0D0D0D);     // Black (on green)
   static const Color border = Color(0xFF2A2A2A);       // Border color
   static const Color success = Color(0xFFB5F522);      // Same as primary
+
 }
 
 

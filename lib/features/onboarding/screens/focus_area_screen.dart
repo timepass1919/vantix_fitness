@@ -78,11 +78,21 @@ class FocusAreaScreen extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Select Your\nFocus Area',
+          'Select Your\nFocus Areas',
           style: GoogleFonts.bebasNeue(
             color: AppColors.textPrimary,
             fontSize: 36,
             height: 1.1,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'YOU CAN SELECT MULTIPLE AREAS',
+          style: GoogleFonts.inter(
+            color: AppColors.textSecondary,
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1,
           ),
         ),
       ],
@@ -100,53 +110,59 @@ class FocusAreaScreen extends StatelessWidget {
       itemCount: areas.length,
       itemBuilder: (context, index) {
         final area = areas[index];
-        final bool isLast = index == areas.length - 1;
-        if (isLast) {
-          return GridTile(
-            child: _buildAreaTile(area, controller, isLast: true),
-          );
-        }
         return _buildAreaTile(area, controller);
       },
     );
   }
 
-  Widget _buildAreaTile(
-    Map<String, dynamic> area,
-    OnboardingController controller, {
-    bool isLast = false,
-  }) {
+  Widget _buildAreaTile(Map<String, dynamic> area, OnboardingController controller) {
     return Obx(() {
-      final bool isSelected = controller.selectedFocusArea.value == area['title'];
+      final bool isSelected = controller.selectedFocusArea.contains(area['title']);
       return GestureDetector(
-        onTap: () => controller.setFocusArea(area['title'] as String),
+        onTap: () => controller.toggleFocusArea(area['title'] as String),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: isSelected ? AppColors.primary.withValues(alpha: 0.05) : AppColors.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isSelected ? AppColors.primary : AppColors.border,
               width: isSelected ? 2 : 1,
             ),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Stack(
             children: [
-              Icon(
-                area['icon'] as IconData,
-                color: isSelected ? AppColors.primary : AppColors.textSecondary,
-                size: 36,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                area['title'] as String,
-                style: GoogleFonts.bebasNeue(
-                  color: isSelected ? AppColors.primary : AppColors.textPrimary,
-                  fontSize: 16,
-                  letterSpacing: 1,
+              Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      area['icon'] as IconData,
+                      color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                      size: 36,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      area['title'] as String,
+                      style: GoogleFonts.bebasNeue(
+                        color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                        fontSize: 16,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              if (isSelected)
+                Positioned(
+                  top: 12,
+                  right: 12,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                    child: const Icon(Icons.check, color: AppColors.textDark, size: 12),
+                  ),
+                ),
             ],
           ),
         ),
@@ -156,7 +172,7 @@ class FocusAreaScreen extends StatelessWidget {
 
   Widget _buildNextButton(OnboardingController controller) {
     return Obx(() {
-      final bool isEnabled = controller.selectedFocusArea.value.isNotEmpty;
+      final bool isEnabled = controller.selectedFocusArea.isNotEmpty;
       return GestureDetector(
         onTap: isEnabled
             ? () => Get.to(

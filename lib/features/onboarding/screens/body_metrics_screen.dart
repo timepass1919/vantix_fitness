@@ -32,8 +32,6 @@ class BodyMetricsScreen extends StatelessWidget {
                     const SizedBox(height: 24),
                     _buildBMICard(controller),
                     const SizedBox(height: 24),
-                    _buildMuscleIndexCard(),
-                    const SizedBox(height: 24),
                   ],
                 ),
               ),
@@ -155,7 +153,7 @@ class BodyMetricsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Obx(() => Text(
-            '${controller.weightKg.value.toStringAsFixed(1)}',
+            controller.weightDisplay.toStringAsFixed(1),
             style: GoogleFonts.bebasNeue(
               color: AppColors.textPrimary,
               fontSize: 72,
@@ -168,22 +166,25 @@ class BodyMetricsScreen extends StatelessWidget {
               activeTrackColor: AppColors.primary,
               inactiveTrackColor: AppColors.border,
               thumbColor: AppColors.primary,
-              overlayColor: AppColors.primary.withOpacity(0.2),
+              overlayColor: AppColors.primary.withValues(alpha: 0.2),
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
               trackHeight: 4,
             ),
             child: Slider(
-              value: controller.weightKg.value,
-              min: 30,
-              max: 200,
-              onChanged: (val) => controller.setWeight(double.parse(val.toStringAsFixed(1))),
+              value: controller.weightDisplay.clamp(
+                controller.weightUnit.value == 'KG' ? 30.0 : 66.0,
+                controller.weightUnit.value == 'KG' ? 200.0 : 440.0,
+              ),
+              min: controller.weightUnit.value == 'KG' ? 30.0 : 66.0,
+              max: controller.weightUnit.value == 'KG' ? 200.0 : 440.0,
+              onChanged: (val) => controller.updateWeightFromDisplay(val),
             ),
           )),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('30', style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)),
-              Text('200', style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)),
+              Text(controller.weightUnit.value == 'KG' ? '30' : '66', style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)),
+              Text(controller.weightUnit.value == 'KG' ? '200' : '440', style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)),
             ],
           ),
         ],
@@ -227,7 +228,9 @@ class BodyMetricsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Obx(() => Text(
-            '${controller.heightCm.value.toStringAsFixed(0)}',
+            controller.heightUnit.value == 'FT' 
+              ? controller.heightDisplay.toStringAsFixed(1)
+              : controller.heightDisplay.toStringAsFixed(0),
             style: GoogleFonts.bebasNeue(
               color: AppColors.textPrimary,
               fontSize: 72,
@@ -240,22 +243,25 @@ class BodyMetricsScreen extends StatelessWidget {
               activeTrackColor: AppColors.primary,
               inactiveTrackColor: AppColors.border,
               thumbColor: AppColors.primary,
-              overlayColor: AppColors.primary.withOpacity(0.2),
+              overlayColor: AppColors.primary.withValues(alpha: 0.2),
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
               trackHeight: 4,
             ),
             child: Slider(
-              value: controller.heightCm.value,
-              min: 100,
-              max: 250,
-              onChanged: (val) => controller.setHeight(double.parse(val.toStringAsFixed(0))),
+              value: controller.heightDisplay.clamp(
+                controller.heightUnit.value == 'CM' ? 100.0 : 3.2,
+                controller.heightUnit.value == 'CM' ? 250.0 : 8.2,
+              ),
+              min: controller.heightUnit.value == 'CM' ? 100.0 : 3.2,
+              max: controller.heightUnit.value == 'CM' ? 250.0 : 8.2,
+              onChanged: (val) => controller.updateHeightFromDisplay(val),
             ),
           )),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('100cm', style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)),
-              Text('250cm', style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)),
+              Text(controller.heightUnit.value == 'CM' ? '100cm' : '3.2ft', style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)),
+              Text(controller.heightUnit.value == 'CM' ? '250cm' : '8.2ft', style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)),
             ],
           ),
         ],
@@ -285,7 +291,7 @@ class BodyMetricsScreen extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: statusColor.withOpacity(0.15),
+                color: statusColor.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(Icons.show_chart, color: statusColor, size: 24),
@@ -316,7 +322,7 @@ class BodyMetricsScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: statusColor.withOpacity(0.15),
+                          color: statusColor.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -344,85 +350,6 @@ class BodyMetricsScreen extends StatelessWidget {
         ),
       );
     });
-  }
-
-  Widget _buildMuscleIndexCard() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(Icons.fitness_center, color: AppColors.primary, size: 24),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'MUSCLE INDEX',
-                  style: GoogleFonts.inter(
-                    color: AppColors.textSecondary,
-                    fontSize: 11,
-                    letterSpacing: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 3,
-                      decoration: BoxDecoration(
-                        color: AppColors.border,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Container(
-                      width: 20,
-                      height: 3,
-                      decoration: BoxDecoration(
-                        color: AppColors.border,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'AWAITING DATA',
-                  style: GoogleFonts.inter(
-                    color: AppColors.primary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
-                  ),
-                ),
-                Text(
-                  'Scan required. Will be calibrated in Step 4.',
-                  style: GoogleFonts.inter(
-                    color: AppColors.textSecondary,
-                    fontSize: 11,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   Widget _unitToggle(String label, bool isActive, VoidCallback onTap) {
