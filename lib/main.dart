@@ -5,21 +5,25 @@ import 'features/onboarding/controllers/onboarding_controller.dart';
 import 'features/onboarding/screens/splash_screen.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/dashboard/screens/dashboard_screen.dart';
-
 import 'features/onboarding/screens/calibration_screen.dart';
 import 'features/onboarding/screens/health_goals_screen.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Initialize Controller
-  Get.put(OnboardingController());
+  // Initialize and Load Persistence
+  final onboardingController = Get.put(OnboardingController());
+  await onboardingController.loadUserData();
   
-  runApp(const VantixApp());
+  // Determine Initial Route
+  String initialRoute = onboardingController.hasOnboarded ? '/dashboard' : '/';
+  
+  runApp(VantixApp(initialRoute: initialRoute));
 }
 
 class VantixApp extends StatelessWidget {
-  const VantixApp({super.key});
+  final String initialRoute;
+  const VantixApp({super.key, required this.initialRoute});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +31,7 @@ class VantixApp extends StatelessWidget {
       title: 'Vantix Fitness',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
-      initialRoute: '/',
+      initialRoute: initialRoute,
       getPages: [
         GetPage(name: '/', page: () => const SplashScreen()),
         GetPage(name: '/login', page: () => const LoginScreen()),

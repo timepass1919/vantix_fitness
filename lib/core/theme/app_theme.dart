@@ -9,8 +9,7 @@ class AppTheme {
     primaryColor: AppColors.primary,
     colorScheme: const ColorScheme.dark(
       primary: AppColors.primary,
-      background: AppColors.background,
-      surface: AppColors.surface,
+      surface: AppColors.background,
     ),
     textTheme: GoogleFonts.bebasNeueTextTheme().copyWith(
       bodyLarge: GoogleFonts.inter(color: AppColors.textPrimary),

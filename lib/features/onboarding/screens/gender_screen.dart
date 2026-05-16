@@ -19,21 +19,36 @@ class GenderScreen extends StatelessWidget {
           children: [
             const SizedBox(height: 20),
             _buildTopBar(),
-            const SizedBox(height: 40),
+            const SizedBox(height: 32),
             _buildTitle(),
-            const SizedBox(height: 48),
+            const SizedBox(height: 32),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Row(
+                child: Column(
                   children: [
-                    Expanded(child: _buildGenderCard('male', 'MALE', 'https://images.unsplash.com/photo-1571731956672-f2b94d7dd0cb?q=80&w=800', controller)),
-                    const SizedBox(width: 16),
-                    Expanded(child: _buildGenderCard('female', 'FEMALE', 'https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=800', controller)),
+                    Expanded(
+                      child: _buildGenderCard(
+                        'male', 
+                        'MALE', 
+                        'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1000', // Professional athlete
+                        controller
+                      )
+                    ),
+                    const SizedBox(height: 16),
+                    Expanded(
+                      child: _buildGenderCard(
+                        'female', 
+                        'FEMALE', 
+                        'https://images.unsplash.com/photo-1518310383802-640c2de311b2?q=80&w=1000', // Modest, professional athlete
+                        controller
+                      )
+                    ),
                   ],
                 ),
               ),
             ),
+            const SizedBox(height: 32),
             _buildNextButton(controller),
             const SizedBox(height: 24),
           ],
@@ -61,8 +76,8 @@ class GenderScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('SELECT YOUR', style: GoogleFonts.bebasNeue(color: AppColors.textPrimary, fontSize: 44, height: 1.1)),
-          Text('PROTOCOL ALPHA', style: GoogleFonts.bebasNeue(color: AppColors.primary, fontSize: 44, height: 1.1, fontStyle: FontStyle.italic)),
+          Text('SELECT YOUR', style: GoogleFonts.bebasNeue(color: AppColors.textPrimary, fontSize: 36, height: 1.1)),
+          Text('PROTOCOL ALPHA', style: GoogleFonts.bebasNeue(color: AppColors.primary, fontSize: 36, height: 1.1, fontStyle: FontStyle.italic)),
         ],
       ),
     );
@@ -75,14 +90,16 @@ class GenderScreen extends StatelessWidget {
         onTap: () => controller.setGender(id),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
+          width: double.infinity,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: isSelected ? AppColors.primary : AppColors.border, width: isSelected ? 3 : 1),
             image: DecorationImage(
               image: NetworkImage(imageUrl),
               fit: BoxFit.cover,
+              alignment: const Alignment(0, -0.2), // Center focus more towards the athlete
               colorFilter: ColorFilter.mode(
-                isSelected ? AppColors.primary.withValues(alpha: 0.3) : Colors.black.withValues(alpha: 0.5),
+                isSelected ? AppColors.primary.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.6),
                 BlendMode.darken,
               ),
             ),
@@ -91,18 +108,23 @@ class GenderScreen extends StatelessWidget {
             children: [
               if (isSelected)
                 Positioned(
-                  top: 12, right: 12,
+                  top: 16, right: 16,
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                    child: const Icon(Icons.check, color: AppColors.textDark, size: 16),
+                    child: const Icon(Icons.check, color: AppColors.textDark, size: 18),
                   ),
                 ),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  child: Text(label, style: GoogleFonts.bebasNeue(color: isSelected ? AppColors.primary : Colors.white, fontSize: 28, letterSpacing: 2)),
+              Positioned(
+                bottom: 20,
+                left: 20,
+                child: Text(
+                  label, 
+                  style: GoogleFonts.bebasNeue(
+                    color: isSelected ? AppColors.primary : Colors.white, 
+                    fontSize: 32, 
+                    letterSpacing: 2
+                  )
                 ),
               ),
             ],

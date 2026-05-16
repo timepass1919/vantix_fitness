@@ -1,7 +1,16 @@
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 
 class OnboardingController extends GetxController {
+  @override
+  void onInit() {
+    super.onInit();
+    loadUserData();
+  }
+
   // User selections
+  var userName = 'Operative'.obs;
   var selectedGender = ''.obs;
   var selectedGoal = ''.obs;
   var selectedFocusArea = <String>[].obs;
@@ -11,6 +20,61 @@ class OnboardingController extends GetxController {
   var heightCm = 180.0.obs;
   var weightUnit = 'KG'.obs;
   var heightUnit = 'CM'.obs;
+  var age = 24.obs;
+
+  // Persistence Methods
+  Future<void> saveUserData() async {
+    final prefs = await SharedPreferences.getInstance();
+    final data = {
+      'name': userName.value,
+      'gender': selectedGender.value,
+      'goal': selectedGoal.value,
+      'focusArea': selectedFocusArea.toList(),
+      'weightKg': weightKg.value,
+      'heightCm': heightCm.value,
+      'weightUnit': weightUnit.value,
+      'heightUnit': heightUnit.value,
+      'age': age.value,
+      'workoutPlace': selectedWorkoutPlace.value,
+      'equipment': selectedEquipment.toList(),
+      'experience': selectedExperience.value,
+      'diet': selectedDiet.value,
+      'budget': foodBudget.value,
+      'sleepGoal': sleepGoalHours.value,
+      'waterGoal': waterGoalLiters.value,
+      'hasOnboarded': true,
+    };
+    await prefs.setString('user_kinetic_profile', jsonEncode(data));
+  }
+
+  Future<void> loadUserData() async {
+    final prefs = await SharedPreferences.getInstance();
+    final String? dataStr = prefs.getString('user_kinetic_profile');
+    if (dataStr != null) {
+      final data = jsonDecode(dataStr);
+      userName.value = data['name'] ?? 'Operative';
+      selectedGender.value = data['gender'] ?? '';
+      selectedGoal.value = data['goal'] ?? '';
+      selectedFocusArea.value = List<String>.from(data['focusArea'] ?? []);
+      weightKg.value = data['weightKg']?.toDouble() ?? 78.5;
+      heightCm.value = data['heightCm']?.toDouble() ?? 180.0;
+      weightUnit.value = data['weightUnit'] ?? 'KG';
+      heightUnit.value = data['heightUnit'] ?? 'CM';
+      age.value = data['age'] ?? 24;
+      selectedWorkoutPlace.value = data['workoutPlace'] ?? '';
+      selectedEquipment.value = List<String>.from(data['equipment'] ?? []);
+      selectedExperience.value = data['experience'] ?? '';
+      selectedDiet.value = data['diet'] ?? '';
+      foodBudget.value = data['budget']?.toDouble() ?? 800.0;
+      sleepGoalHours.value = data['sleepGoal']?.toDouble() ?? 8.0;
+      waterGoalLiters.value = data['waterGoal']?.toDouble() ?? 3.0;
+    }
+  }
+
+  bool get hasOnboarded {
+    // We can check if a flag exists in prefs synchronously or just check if gender is set
+    return selectedGender.value.isNotEmpty;
+  }
 
   // Weight conversion logic
   double get weightDisplay {

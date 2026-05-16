@@ -30,6 +30,8 @@ class BodyMetricsScreen extends StatelessWidget {
                     const SizedBox(height: 24),
                     _buildHeightSection(controller),
                     const SizedBox(height: 24),
+                    _buildAgeSection(controller),
+                    const SizedBox(height: 24),
                     _buildBMICard(controller),
                     const SizedBox(height: 24),
                   ],
@@ -161,32 +163,39 @@ class BodyMetricsScreen extends StatelessWidget {
             ),
           )),
           const SizedBox(height: 16),
-          Obx(() => SliderTheme(
-            data: SliderThemeData(
-              activeTrackColor: AppColors.primary,
-              inactiveTrackColor: AppColors.border,
-              thumbColor: AppColors.primary,
-              overlayColor: AppColors.primary.withValues(alpha: 0.2),
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
-              trackHeight: 4,
-            ),
-            child: Slider(
-              value: controller.weightDisplay.clamp(
-                controller.weightUnit.value == 'KG' ? 30.0 : 66.0,
-                controller.weightUnit.value == 'KG' ? 200.0 : 440.0,
+          Obx(() {
+            final double min = controller.weightUnit.value == 'KG' ? 30.0 : 66.0;
+            final double max = controller.weightUnit.value == 'KG' ? 200.0 : 440.0;
+            return SliderTheme(
+              data: SliderThemeData(
+                activeTrackColor: AppColors.primary,
+                inactiveTrackColor: AppColors.border,
+                thumbColor: AppColors.primary,
+                overlayColor: AppColors.primary.withValues(alpha: 0.2),
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
+                trackHeight: 4,
               ),
-              min: controller.weightUnit.value == 'KG' ? 30.0 : 66.0,
-              max: controller.weightUnit.value == 'KG' ? 200.0 : 440.0,
-              onChanged: (val) => controller.updateWeightFromDisplay(val),
-            ),
-          )),
-          Row(
+              child: Slider(
+                value: controller.weightDisplay.clamp(min, max),
+                min: min,
+                max: max,
+                onChanged: (val) => controller.updateWeightFromDisplay(val),
+              ),
+            );
+          }),
+          Obx(() => Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(controller.weightUnit.value == 'KG' ? '30' : '66', style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)),
-              Text(controller.weightUnit.value == 'KG' ? '200' : '440', style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)),
+              Text(
+                controller.weightUnit.value == 'KG' ? '30 KG' : '66 LB', 
+                style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)
+              ),
+              Text(
+                controller.weightUnit.value == 'KG' ? '200 KG' : '440 LB', 
+                style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)
+              ),
             ],
-          ),
+          )),
         ],
       ),
     );
@@ -238,30 +247,101 @@ class BodyMetricsScreen extends StatelessWidget {
             ),
           )),
           const SizedBox(height: 16),
-          Obx(() => SliderTheme(
-            data: SliderThemeData(
-              activeTrackColor: AppColors.primary,
-              inactiveTrackColor: AppColors.border,
-              thumbColor: AppColors.primary,
-              overlayColor: AppColors.primary.withValues(alpha: 0.2),
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
-              trackHeight: 4,
-            ),
-            child: Slider(
-              value: controller.heightDisplay.clamp(
-                controller.heightUnit.value == 'CM' ? 100.0 : 3.2,
-                controller.heightUnit.value == 'CM' ? 250.0 : 8.2,
+          Obx(() {
+            final double min = controller.heightUnit.value == 'CM' ? 100.0 : 3.2;
+            final double max = controller.heightUnit.value == 'CM' ? 250.0 : 8.2;
+            return SliderTheme(
+              data: SliderThemeData(
+                activeTrackColor: AppColors.primary,
+                inactiveTrackColor: AppColors.border,
+                thumbColor: AppColors.primary,
+                overlayColor: AppColors.primary.withValues(alpha: 0.2),
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
+                trackHeight: 4,
               ),
-              min: controller.heightUnit.value == 'CM' ? 100.0 : 3.2,
-              max: controller.heightUnit.value == 'CM' ? 250.0 : 8.2,
-              onChanged: (val) => controller.updateHeightFromDisplay(val),
+              child: Slider(
+                value: controller.heightDisplay.clamp(min, max),
+                min: min,
+                max: max,
+                onChanged: (val) => controller.updateHeightFromDisplay(val),
+              ),
+            );
+          }),
+          Obx(() => Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                controller.heightUnit.value == 'CM' ? '100 CM' : '3.2 FT', 
+                style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)
+              ),
+              Text(
+                controller.heightUnit.value == 'CM' ? '250 CM' : '8.2 FT', 
+                style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)
+              ),
+            ],
+          )),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAgeSection(OnboardingController controller) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Text(
+                'YOUR AGE',
+                style: GoogleFonts.inter(
+                  color: AppColors.textSecondary,
+                  fontSize: 11,
+                  letterSpacing: 1.5,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Obx(() => Text(
+            '${controller.age.value}',
+            style: GoogleFonts.bebasNeue(
+              color: AppColors.textPrimary,
+              fontSize: 72,
+              height: 1,
             ),
           )),
+          const SizedBox(height: 16),
+          Obx(() {
+            return SliderTheme(
+              data: SliderThemeData(
+                activeTrackColor: AppColors.primary,
+                inactiveTrackColor: AppColors.border,
+                thumbColor: AppColors.primary,
+                overlayColor: AppColors.primary.withValues(alpha: 0.2),
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
+                trackHeight: 4,
+              ),
+              child: Slider(
+                value: controller.age.value.toDouble(),
+                min: 12,
+                max: 100,
+                divisions: 88,
+                onChanged: (val) => controller.age.value = val.toInt(),
+              ),
+            );
+          }),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(controller.heightUnit.value == 'CM' ? '100cm' : '3.2ft', style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)),
-              Text(controller.heightUnit.value == 'CM' ? '250cm' : '8.2ft', style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)),
+              Text('12 YRS', style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)),
+              Text('100 YRS', style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 11)),
             ],
           ),
         ],
