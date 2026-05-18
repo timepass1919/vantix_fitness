@@ -1,32 +1,12 @@
-import 'package:hive/hive.dart';
-
-part 'user_profile.g.dart';
-
-@HiveType(typeId: 0)
-class UserProfile extends HiveObject {
-  @HiveField(0)
+class UserProfile {
   String name;
-  
-  @HiveField(1)
   int age;
-  
-  @HiveField(2)
   double weight;
-  
-  @HiveField(3)
   String goal;
-  
-  @HiveField(4)
   String level;
-  
-  @HiveField(5)
   List<String> gear;
-  
-  @HiveField(6)
-  String? workoutProtocol;
-  
-  @HiveField(7)
-  String? dietProtocol;
+  String? masterProtocolJson; // Stores the 30-day AI JSON
+  DateTime? startDate;
 
   UserProfile({
     required this.name,
@@ -35,7 +15,29 @@ class UserProfile extends HiveObject {
     required this.goal,
     required this.level,
     required this.gear,
-    this.workoutProtocol,
-    this.dietProtocol,
+    this.masterProtocolJson,
+    this.startDate,
   });
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'age': age,
+    'weight': weight,
+    'goal': goal,
+    'level': level,
+    'gear': gear,
+    'masterProtocolJson': masterProtocolJson,
+    'startDate': startDate?.toIso8601String(),
+  };
+
+  factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
+    name: json['name'] ?? 'Operative',
+    age: json['age'] ?? 24,
+    weight: (json['weight'] ?? 0.0).toDouble(),
+    goal: json['goal'] ?? '',
+    level: json['level'] ?? '',
+    gear: List<String>.from(json['gear'] ?? []),
+    masterProtocolJson: json['masterProtocolJson'],
+    startDate: json['startDate'] != null ? DateTime.parse(json['startDate']) : null,
+  );
 }

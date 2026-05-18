@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
+import '../../../core/models/user_profile.dart';
 
 class OnboardingController extends GetxController {
   @override
@@ -22,6 +23,39 @@ class OnboardingController extends GetxController {
   var heightUnit = 'CM'.obs;
   var age = 24.obs;
 
+  // Equipment & Environment
+  var selectedWorkoutPlace = ''.obs;
+  var selectedEquipment = <String>[].obs;
+
+  // Experience
+  var selectedExperience = ''.obs;
+  var trainingDuration = ''.obs;
+
+  // Health Goals
+  var sleepGoalHours = 8.0.obs;
+  var waterGoalLiters = 3.0.obs;
+
+  // Generated Protocols
+  var workoutProtocol = "".obs;
+  var dietProtocol = "".obs;
+
+  // Diet & Preferences
+  var selectedDiet = ''.obs;
+  var foodBudget = 800.0.obs;
+  var selectedInventory = <String>[].obs;
+  var avoidFoods = ''.obs;
+
+  UserProfile get profile => UserProfile(
+    name: userName.value,
+    age: age.value,
+    weight: weightKg.value,
+    goal: selectedGoal.value,
+    level: selectedExperience.value,
+    gear: selectedEquipment.toList(),
+    workoutProtocol: workoutProtocol.value,
+    dietProtocol: dietProtocol.value,
+  );
+
   // Persistence Methods
   Future<void> saveUserData() async {
     final prefs = await SharedPreferences.getInstance();
@@ -42,6 +76,8 @@ class OnboardingController extends GetxController {
       'budget': foodBudget.value,
       'sleepGoal': sleepGoalHours.value,
       'waterGoal': waterGoalLiters.value,
+      'workoutProtocol': workoutProtocol.value,
+      'dietProtocol': dietProtocol.value,
       'hasOnboarded': true,
     };
     await prefs.setString('user_kinetic_profile', jsonEncode(data));
@@ -68,18 +104,16 @@ class OnboardingController extends GetxController {
       foodBudget.value = data['budget']?.toDouble() ?? 800.0;
       sleepGoalHours.value = data['sleepGoal']?.toDouble() ?? 8.0;
       waterGoalLiters.value = data['waterGoal']?.toDouble() ?? 3.0;
+      workoutProtocol.value = data['workoutProtocol'] ?? "";
+      dietProtocol.value = data['dietProtocol'] ?? "";
     }
   }
 
-  bool get hasOnboarded {
-    // We can check if a flag exists in prefs synchronously or just check if gender is set
-    return selectedGender.value.isNotEmpty;
-  }
+  bool get hasOnboarded => selectedGender.value.isNotEmpty;
 
   // Weight conversion logic
   double get weightDisplay {
     double val = weightUnit.value == 'LB' ? weightKg.value * 2.20462 : weightKg.value;
-    // Clamp to avoid slider assertion errors
     if (weightUnit.value == 'KG') return val.clamp(30.0, 200.0);
     return val.clamp(66.0, 440.0);
   }
@@ -95,7 +129,6 @@ class OnboardingController extends GetxController {
   // Height conversion logic
   double get heightDisplay {
     double val = heightUnit.value == 'FT' ? heightCm.value / 30.48 : heightCm.value;
-    // Clamp to avoid slider assertion errors
     if (heightUnit.value == 'CM') return val.clamp(100.0, 250.0);
     return val.clamp(3.2, 8.2);
   }
@@ -108,28 +141,6 @@ class OnboardingController extends GetxController {
     }
   }
 
-  // Equipment & Environment
-  var selectedWorkoutPlace = ''.obs;
-  var selectedEquipment = <String>[].obs;
-
-  // Experience
-  var selectedExperience = ''.obs;
-  var trainingDuration = ''.obs;
-
-  // Health Goals
-  var sleepGoalHours = 8.0.obs;
-  var waterGoalLiters = 3.0.obs;
-
-  // Diet & Preferences
-  var selectedDiet = ''.obs;
-  var foodBudget = 800.0.obs;
-  var selectedInventory = <String>[].obs; // Screen ke mutabiq fix kiya
-  var avoidFoods = ''.obs;
-
-  // Page tracking
-  var currentPage = 0.obs;
-
-  // Functions to set values
   void setGender(String gender) => selectedGender.value = gender;
   void setGoal(String goal) => selectedGoal.value = goal;
   
@@ -139,11 +150,7 @@ class OnboardingController extends GetxController {
       selectedFocusArea.add(area);
       return;
     }
-    
-    if (selectedFocusArea.contains('FULL BODY')) {
-      selectedFocusArea.remove('FULL BODY');
-    }
-
+    if (selectedFocusArea.contains('FULL BODY')) selectedFocusArea.remove('FULL BODY');
     if (selectedFocusArea.contains(area)) {
       selectedFocusArea.remove(area);
     } else {
@@ -151,25 +158,13 @@ class OnboardingController extends GetxController {
     }
   }
 
-  void setWeight(double weight) => weightKg.value = weight;
-  void setHeight(double height) => heightCm.value = height;
-  void setWorkoutPlace(String place) => selectedWorkoutPlace.value = place;
-  void setExperience(String exp) => selectedExperience.value = exp;
-  void setDiet(String diet) => selectedDiet.value = diet;
-  void setBudget(double budget) => foodBudget.value = budget;
-
-  // Toggle functions for Lists
   void toggleEquipment(String item) {
     if (item == 'No Equipment') {
       selectedEquipment.clear();
       selectedEquipment.add(item);
       return;
     }
-
-    if (selectedEquipment.contains('No Equipment')) {
-      selectedEquipment.remove('No Equipment');
-    }
-
+    if (selectedEquipment.contains('No Equipment')) selectedEquipment.remove('No Equipment');
     if (selectedEquipment.contains(item)) {
       selectedEquipment.remove(item);
     } else {
@@ -185,7 +180,6 @@ class OnboardingController extends GetxController {
     }
   }
 
-  // BMI Logic
   double get bmi {
     if (heightCm.value == 0) return 0.0;
     double heightM = heightCm.value / 100;

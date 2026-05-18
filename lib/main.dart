@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'core/theme/app_theme.dart';
-import 'core/models/user_profile.dart';
 import 'features/onboarding/controllers/onboarding_controller.dart';
 import 'features/onboarding/screens/splash_screen.dart';
 import 'features/auth/screens/login_screen.dart';
@@ -13,11 +11,6 @@ import 'features/onboarding/screens/health_goals_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Initialize Hive
-  await Hive.initFlutter();
-  Hive.registerAdapter(UserProfileAdapter());
-  await Hive.openBox<UserProfile>('userVault');
-
   // Initialize and Load Persistence
   final onboardingController = Get.put(OnboardingController());
   await onboardingController.loadUserData();
